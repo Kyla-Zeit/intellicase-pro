@@ -5,8 +5,11 @@
 
 <div class="card">
     <form method="get" class="filter-bar">
-        <select asp-for="SelectedCaseId" asp-items="Model.CaseOptions" name="caseId"></select>
-        <button class="button dark" type="submit">Load Case</button>
+        <div class="filter-field grow">
+            <label for="expensesCase">Case</label>
+            <select id="expensesCase" asp-for="SelectedCaseId" asp-items="Model.CaseOptions" name="caseId" data-autosubmit></select>
+        </div>
+        <button class="button" type="submit">Load Case</button>
         <a class="button ghost" href="#newTime">New Time Entry</a>
         <a class="button ghost" href="#newExpense">New Expense</a>
     </form>
@@ -30,7 +33,7 @@
             </div>
             <div>
                 <div class="subtle">Status</div>
-                <strong>@Model.SelectedCase.Status</strong>
+                <strong>@DisplayText.For(Model.SelectedCase.Status)</strong>
             </div>
         </div>
     </div>

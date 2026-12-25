@@ -3,7 +3,7 @@
   --surface: #ffffff;
   --surface-soft: #f1f5f9;
   --text: #111827;
-  --muted: #6b7280;
+  --muted: #5b6472;
   --line: #e5e7eb;
   --accent: #6b1020;
   --accent-2: #8b1e31;
@@ -154,7 +154,7 @@ a {
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -230,6 +230,7 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   border-radius: 12px;
   padding: 10px 14px;
   border: 1px solid var(--line);
@@ -240,14 +241,25 @@ a {
 }
 
 .button.small {
-  padding: 8px 11px;
+  padding: 8px 12px;
   font-size: 0.88rem;
 }
 
+.button.primary,
 .button.dark {
-  background: var(--text);
-  border-color: var(--text);
+  background: var(--accent);
+  border-color: var(--accent);
   color: white;
+}
+
+.button.primary:hover,
+.button.dark:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.button:hover {
+  border-color: #cbd5e1;
 }
 
 .button.ghost {
@@ -299,10 +311,8 @@ a {
   transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.data-table tbody tr.clickable-row:hover,
-.data-table tbody tr.clickable-row:focus-visible {
+.data-table tbody tr.clickable-row:hover {
   background: #f8fafc;
-  outline: none;
 }
 
 .data-table tbody tr.clickable-row:active {
@@ -311,7 +321,12 @@ a {
 
 .case-link {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.case-link:hover {
+  text-decoration: underline;
 }
 
 .subtle {
@@ -324,16 +339,44 @@ a {
   display: inline-flex;
   align-items: center;
   padding: 6px 10px;
-  background: #eef2ff;
-  color: #3730a3;
+  background: var(--accent-soft);
+  color: var(--accent);
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.badge.success {
+.badge.success,
+.badge.status-closed {
   background: #ecfdf3;
   color: #166534;
+}
+
+.badge.danger {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.badge.status-active,
+.badge.status-surveillance {
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.badge.status-intake {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.badge.status-awaiting-client {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.badge.status-archived {
+  background: var(--surface-soft);
+  color: #475569;
 }
 
 .priority {
@@ -341,7 +384,7 @@ a {
 }
 
 .priority.low { color: #475569; }
-.priority.medium { color: #0369a1; }
+.priority.medium { color: #475569; }
 .priority.high { color: #b45309; }
 .priority.critical { color: #b91c1c; }
 
@@ -427,10 +470,26 @@ a {
 }
 
 .detail-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.detail-main {
+  min-width: 0;
+}
+
+.detail-next {
+  margin: 16px 0 0;
+  color: var(--text);
+}
+
+.detail-actions {
   display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 .eyebrow {
@@ -447,8 +506,9 @@ a {
 }
 
 .detail-meta {
-  min-width: 240px;
+  min-width: 0;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -560,7 +620,7 @@ a {
 .bar {
   width: 100%;
   border-radius: 16px 16px 8px 8px;
-  background: linear-gradient(180deg, #93c5fd 0%, #2563eb 100%);
+  background: linear-gradient(180deg, #a63a4d 0%, #6b1020 100%);
   min-height: 10px;
 }
 
@@ -587,7 +647,7 @@ a {
   place-items: center;
   font-size: 2rem;
   font-weight: 700;
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .clean-list {
@@ -635,8 +695,9 @@ a {
   }
 
   .topbar {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
 }
 
@@ -1099,22 +1160,9 @@ a {
 }
 
 @media (max-width: 1100px) {
-  .login-shell,
-  .app-shell,
-  .metric-grid,
-  .case-strip,
-  .reports-grid,
-  .two-col,
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    position: static;
-    height: auto;
-  }
-
-  .chart-row {
+  /* Login only. App layout breakpoints are 1200px / 900px / 640px below and above;
+     this block must not restyle the app shell, sidebar, metrics, or forms. */
+  .login-shell {
     grid-template-columns: 1fr;
   }
 
@@ -1158,14 +1206,14 @@ a {
   margin-top: 10px;
   height: 10px;
   border-radius: 999px;
-  background: #ede9fe;
+  background: var(--accent-soft);
   overflow: hidden;
 }
 
 .progress-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6b1020 0%, #c2410c 100%);
+  background: linear-gradient(90deg, #6b1020 0%, #a63a4d 100%);
 }
 
 .case-tab-card {
@@ -1435,16 +1483,20 @@ body.nav-open {
   flex: 0 0 auto;
 }
 
-.data-table {
-  min-width: 760px;
-}
-
 .card,
 .topbar,
 .metric-card,
 .form-section,
 .user-pill {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.data-table th {
+  white-space: nowrap;
 }
 
 form {
@@ -1638,24 +1690,6 @@ form {
   }
 }
 
-/* Expenses page only 
-.page-body .content-grid.two-col,
-.page-body .content-grid.two-col > *,
-.page-body .content-grid.two-col .card,
-.page-body .content-grid.two-col .table-wrap {
-  min-width: 0;
-}
-
-.page-body .content-grid.two-col .table-wrap {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.page-body .content-grid.two-col .data-table {
-  width: max(100%, 760px);
-}*/
-
 /* Expenses page horizontal scroll fix */
 .main-content,
 .page-body,
@@ -1696,8 +1730,8 @@ form {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface-soft);
@@ -1717,4 +1751,217 @@ form {
 .icon-button.danger:hover {
   background: #fef2f2;
   border-color: #fecaca;
+}
+
+
+/* ---- Polish pass: accessibility, filters, compact mobile topbar ---- */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  background: var(--accent);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 0 0 12px 12px;
+  font-weight: 700;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus-visible {
+  top: 0;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(139, 30, 49, 0.55);
+  outline-offset: 2px;
+}
+
+.sidebar :focus-visible,
+.topbar :focus-visible {
+  outline-color: #fff;
+}
+
+.filter-field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.filter-field.grow {
+  flex: 2 1 280px;
+}
+
+.filter-field label {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.filter-bar {
+  align-items: end;
+}
+
+.result-count {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.required-marker {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.money-input {
+  display: flex;
+  align-items: stretch;
+}
+
+.money-input > span {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 14px 0 0 14px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.money-input input {
+  border-radius: 0 14px 14px 0;
+}
+
+input[readonly] {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+/* Evidence register + form stack earlier so neither is crushed */
+@media (max-width: 1280px) {
+  .evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .detail-header {
+    grid-template-columns: 1fr;
+  }
+
+  /* Compact topbar: title + menu + Log Out. Identity is in the drawer context;
+     Reports stays in the nav, so neither needs topbar space on a phone. */
+  .topbar-actions {
+    width: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+
+  .topbar-actions .user-pill,
+  .topbar-actions .desktop-analytics {
+    display: none;
+  }
+
+  .topbar-actions form,
+  .topbar-actions form .button {
+    width: auto;
+  }
+
+  .page-subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .detail-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Screenshot-review fixes: half-width tables, mobile topbar, metrics ---- */
+/* The 760px forced table width clipped Status/Storage columns inside
+   half-width cards. Full-width tables keep a scrollable minimum; tables
+   inside two-column layouts fit their card instead. */
+.data-table {
+  width: 100%;
+  min-width: 620px;
+}
+
+.two-col .data-table,
+.evidence-grid .data-table {
+  min-width: 0;
+  font-size: 0.93rem;
+}
+
+.two-col .data-table th,
+.two-col .data-table td,
+.evidence-grid .data-table th,
+.evidence-grid .data-table td {
+  padding: 10px 6px;
+}
+
+@media (max-width: 900px) {
+  /* One-row topbar: menu + title left, Log Out right. */
+  .topbar {
+    flex-wrap: nowrap;
+  }
+
+  .topbar-title-wrap {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .page-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Metrics two-up on phones instead of one tall card per row. */
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 14px;
+  }
+
+  .metric-value {
+    font-size: 1.35rem;
+  }
+}
+
+/* Dashboard Active Investigations: Lead duplicates Priority Follow-Ups info
+   and squeezes Due off the card below wide-desktop widths. */
+.dashboard-cases td:last-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 1600px) {
+  .dashboard-cases th:nth-child(4),
+  .dashboard-cases td:nth-child(4) {
+    display: none;
+  }
 }

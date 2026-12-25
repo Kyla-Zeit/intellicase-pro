@@ -4,6 +4,12 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
+
+// Canadian formatting everywhere: currency renders as $ (en-CA), never the invariant ¤.
+var canadianCulture = CultureInfo.GetCultureInfo("en-CA");
+CultureInfo.DefaultThreadCurrentCulture = canadianCulture;
+CultureInfo.DefaultThreadCurrentUICulture = canadianCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 

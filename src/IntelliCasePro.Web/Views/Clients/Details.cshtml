@@ -41,8 +41,8 @@
                         <a asp-controller="Cases" asp-action="Details" asp-route-id="@item.Id">@item.CaseNumber</a>
                         <div class="subtle">@item.Title</div>
                     </td>
-                    <td><span class="badge">@item.Status</span></td>
-                    <td>@item.Priority</td>
+                    <td class="nowrap"><span class="badge @DisplayText.StatusClass(item.Status)">@DisplayText.For(item.Status)</span></td>
+                    <td class="nowrap">@DisplayText.For(item.Priority)</td>
                     <td>@item.LeadInvestigator?.FullName</td>
                 </tr>
             }

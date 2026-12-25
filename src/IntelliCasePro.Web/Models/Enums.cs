@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace IntelliCasePro.Web.Models;
 
 public enum CaseStatus
@@ -5,6 +7,7 @@ public enum CaseStatus
     Intake,
     Active,
     Surveillance,
+    [Display(Name = "Awaiting Client")]
     AwaitingClient,
     Closed,
     Archived
@@ -25,8 +28,11 @@ public enum CaseIntakeType
     Insurance,
     Domestic,
     Corporate,
+    [Display(Name = "Locate / Skip Trace")]
     LocateSkipTrace,
+    [Display(Name = "Due Diligence")]
     DueDiligence,
+    [Display(Name = "Fraud Review")]
     FraudReview
 }
 
@@ -36,6 +42,7 @@ public enum EvidenceType
     Photo,
     Video,
     Audio,
+    [Display(Name = "Digital Forensic")]
     DigitalForensic,
     Receipt
 }
@@ -45,7 +52,9 @@ public enum TimeActivityType
     Surveillance,
     Research,
     Statement,
+    [Display(Name = "Court Preparation")]
     CourtPrep,
+    [Display(Name = "Field Visit")]
     FieldVisit,
     Reporting,
     Travel
@@ -58,6 +67,7 @@ public enum ExpenseCategory
     Meals,
     Lodging,
     Equipment,
+    [Display(Name = "Filing Fee")]
     FilingFee,
     Research,
     Misc

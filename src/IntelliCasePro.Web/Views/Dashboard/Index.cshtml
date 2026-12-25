@@ -8,19 +8,18 @@
         <div class="eyebrow">Daily Briefing</div>
         <h2>Welcome back, @Model.UserName.</h2>
         <p class="lead">
-            IntelliCase Pro was pitched around better case management, evidence control, time tracking, and more useful reporting.
+            Today's field activity, cases coming due, and open follow-ups in one place.
         </p>
         <div class="hero-pills">
-            <span class="hero-pill">@Model.ActiveFieldEventsToday field events today</span>
-            <span class="hero-pill">@Model.DueSoonCases cases due in 7 days</span>
-            <span class="hero-pill">@Model.OpenTasks open tasks</span>
+            <span class="hero-pill">@Model.ActiveFieldEventsToday field event@(Model.ActiveFieldEventsToday == 1 ? "" : "s") today</span>
+            <span class="hero-pill">@Model.DueSoonCases case@(Model.DueSoonCases == 1 ? "" : "s") due in 7 days</span>
+            <span class="hero-pill">@Model.OpenTasks open task@(Model.OpenTasks == 1 ? "" : "s")</span>
         </div>
     </div>
     <div class="hero-actions">
-        <a class="button" asp-controller="Cases" asp-action="Create">Open New Case</a>
+        <a class="button primary" asp-controller="Cases" asp-action="Create">Open New Case</a>
         <a class="button" asp-controller="Expenses" asp-action="Index">Log Time &amp; Expenses</a>
         <a class="button" asp-controller="Evidence" asp-action="Index">Review Evidence</a>
-        <a class="button" asp-controller="Reports" asp-action="Index">View Analytics</a>
     </div>
 </div>
 
@@ -80,7 +79,7 @@
                         <div class="@(isOverdue ? "text-danger" : "")">@(task.DueDate?.ToString("MMM dd") ?? "No due date")</div>
                         @if (task.CaseFileId > 0)
                         {
-                            <a asp-controller="Cases" asp-action="Details" asp-route-id="@task.CaseFileId">Open case</a>
+                            <a class="button small ghost" asp-controller="Cases" asp-action="Details" asp-route-id="@task.CaseFileId">Open case</a>
                         }
                     </div>
                 </article>
@@ -89,19 +88,19 @@
         }
         else
         {
-            <div class="empty-state">No open follow-ups. A rare and suspicious event.</div>
+            <div class="empty-state">No open follow-ups.</div>
         }
     </div>
 
     <div class="card">
         <div class="card-head">
             <h2>Active Investigations</h2>
-            <a class="button small" asp-controller="Cases" asp-action="Create">New Case</a>
+            <a class="button small primary" asp-controller="Cases" asp-action="Create">New Case</a>
         </div>
         @if (Model.ActiveCases.Any())
         {
             <div class="table-wrap">
-                <table class="data-table compact">
+                <table class="data-table compact dashboard-cases">
                     <thead>
                         <tr>
                             <th>Case</th>
@@ -120,7 +119,7 @@
                                 <div class="subtle">@item.Title</div>
                             </td>
                             <td>@item.Client?.Name</td>
-                            <td><span class="badge">@item.Status</span></td>
+                            <td class="nowrap"><span class="badge @DisplayText.StatusClass(item.Status)">@DisplayText.For(item.Status)</span></td>
                             <td>@item.LeadInvestigator?.FullName</td>
                             <td>@(item.DueDate?.ToString("MMM dd, yyyy") ?? "—")</td>
                         </tr>
@@ -238,7 +237,7 @@
                 <article class="stack-item">
                     <div>
                         <strong>@item.ReferenceNumber · @item.Title</strong>
-                        <div class="subtle">@item.Type · @(item.CaseFile?.CaseNumber ?? "No case")</div>
+                        <div class="subtle">@DisplayText.For(item.Type) · @(item.CaseFile?.CaseNumber ?? "No case")</div>
                         <div class="subtle">@item.StorageLocation</div>
                     </div>
                     <div class="stack-meta">
@@ -303,7 +302,7 @@
                     </div>
                     <div class="stack-meta">
                         <div>@total.ToString("C")</div>
-                        <div><span class="badge">@item.Status</span></div>
+                        <div><span class="badge @(item.Status == InvoiceStatus.Paid ? "success" : item.Status == InvoiceStatus.Overdue ? "danger" : "")">@DisplayText.For(item.Status)</span></div>
                     </div>
                 </article>
             }

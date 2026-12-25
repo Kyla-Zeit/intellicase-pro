@@ -101,7 +101,7 @@ public class DashboardService
 
         var activeCaseStatuses = await openCaseQuery
             .GroupBy(x => x.Status)
-            .Select(g => new { Label = g.Key.ToString(), Count = g.Count() })
+            .Select(g => new { Label = DisplayText.For(g.Key), Count = g.Count() })
             .OrderByDescending(x => x.Count)
             .ToListAsync();
 

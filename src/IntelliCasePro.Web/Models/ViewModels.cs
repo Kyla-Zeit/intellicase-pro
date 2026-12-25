@@ -317,14 +317,21 @@ public class EvidencePageViewModel
 public class AddEvidenceModel
 {
     public int CaseFileId { get; set; }
+
+    [Required(ErrorMessage = "Enter an evidence reference.")]
+    [Display(Name = "Reference")]
     public string ReferenceNumber { get; set; } = "";
+
+    [Required(ErrorMessage = "Enter an evidence title.")]
     public string Title { get; set; } = "";
     public EvidenceType Type { get; set; } = EvidenceType.Document;
     public string Description { get; set; } = "";
-    public string AddedBy { get; set; } = "Jane Doe";
+    [Display(Name = "Added By")]
+    public string AddedBy { get; set; } = "";
     public string FileName { get; set; } = "";
     public string Tags { get; set; } = "";
     public string StorageLocation { get; set; } = "Digital Locker";
+    [Display(Name = "Sensitive evidence")]
     public bool IsSensitive { get; set; } = true;
     public string HashValue { get; set; } = "";
 }
@@ -332,10 +339,10 @@ public class AddEvidenceModel
 public class ReportsViewModel
 {
     public List<ReportSegmentViewModel> CaseDistribution { get; set; } = new();
-    public string CaseDistributionGradient { get; set; } = "conic-gradient(#3b82f6 0 100%)";
+    public string CaseDistributionGradient { get; set; } = "conic-gradient(#6b1020 0 100%)";
     public List<RevenuePointViewModel> RevenueSeries { get; set; } = new();
     public int ClosureRate { get; set; }
-    public string ClosureGradient { get; set; } = "conic-gradient(#3b82f6 0 100%)";
+    public string ClosureGradient { get; set; } = "conic-gradient(#6b1020 0 100%)";
     public decimal TotalRevenue { get; set; }
     public int CasesClosedThisYear { get; set; }
     public decimal AverageCaseValue { get; set; }
@@ -346,7 +353,7 @@ public class ReportSegmentViewModel
     public string Label { get; set; } = "";
     public int Value { get; set; }
     public decimal Percentage { get; set; }
-    public string Color { get; set; } = "#3b82f6";
+    public string Color { get; set; } = "#6b1020";
 }
 
 public class RevenuePointViewModel
