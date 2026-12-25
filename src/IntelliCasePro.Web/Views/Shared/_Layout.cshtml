@@ -20,17 +20,7 @@
                 </div>
             </div>
 
-            <nav class="nav">
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "page" : null)" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cases" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Cases" ? "page" : null)" asp-controller="Cases" asp-action="Index">Cases</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "page" : null)" asp-controller="Clients" asp-action="Index">Clients</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Evidence" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Evidence" ? "page" : null)" asp-controller="Evidence" asp-action="Index">Evidence</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "page" : null)" asp-controller="Expenses" asp-action="Index">Expenses</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoices" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoices" ? "page" : null)" asp-controller="Invoices" asp-action="Index">Invoices</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Calendar" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Calendar" ? "page" : null)" asp-controller="Calendar" asp-action="Index">Calendar</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "page" : null)" asp-controller="Reports" asp-action="Index">Reports</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Community" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Community" ? "page" : null)" asp-controller="Community" asp-action="Index">Community</a>
-            </nav>
+            @await Component.InvokeAsync("NavBadges")
 
             <div class="sidebar-footer">
                 @if (User.IsInRole("Admin"))
@@ -49,7 +39,24 @@
                         <div class="page-subtitle">@ViewData["Subtitle"]</div>
                     </div>
                 </div>
+                <form class="global-search" asp-controller="Search" asp-action="Index" method="get" role="search">
+                    <label class="visually-hidden" for="globalSearchInput">Search cases, clients, evidence, and tasks</label>
+                    <input id="globalSearchInput" name="q" type="search" autocomplete="off"
+                           placeholder="Search cases, clients, evidence, tasks…"
+                           value="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Search" ? Context.Request.Query["q"].ToString() : "")" />
+                    <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+                    <button type="submit" class="visually-hidden">Search</button>
+                </form>
                 <div class="topbar-actions">
+                    <div class="quick-add">
+                        <button type="button" class="button primary" id="quickAddToggle" aria-haspopup="true" aria-expanded="false" aria-controls="quickAddMenu"><span class="qa-full">+ Quick Add</span><span class="qa-short" aria-hidden="true">+ Add</span></button>
+                        <div class="quick-add-menu" id="quickAddMenu" role="menu" aria-label="Quick add" hidden>
+                            <a role="menuitem" asp-controller="Cases" asp-action="Create">New Case</a>
+                            <a role="menuitem" asp-controller="Clients" asp-action="Create">Add Client</a>
+                            <a role="menuitem" asp-controller="Evidence" asp-action="Index" asp-fragment="newEvidence" data-focus-target="AddEvidence_Title">Log Evidence</a>
+                            <a role="menuitem" asp-controller="Expenses" asp-action="Index">Log Time or Expense</a>
+                        </div>
+                    </div>
                     <div class="user-pill">
                         <div class="user-pill-name">@(User.Identity?.Name ?? "Investigator")</div>
                         <div class="user-pill-meta">@(User.FindFirst("job_title")?.Value ?? "User") · @(User.FindFirstValue(ClaimTypes.Role) ?? "")</div>

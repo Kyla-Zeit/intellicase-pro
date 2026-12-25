@@ -1,0 +1,200 @@
+@model SearchResultsViewModel
+@{
+    ViewData["Title"] = "Search";
+    ViewData["Subtitle"] = "Cases, clients, evidence, and tasks in one place.";
+}
+
+<div class="card">
+    <form class="filter-bar search-page-form" asp-controller="Search" asp-action="Index" method="get" role="search">
+        <div class="filter-field grow">
+            <label for="searchPageQuery">Search cases, clients, evidence, and tasks</label>
+            <input id="searchPageQuery" name="q" type="search" value="@Model.Query" autocomplete="off"
+                   placeholder="Case number, subject, client, evidence reference, or keyword" />
+        </div>
+        <button class="button primary" type="submit">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Query))
+        {
+            <a class="button" asp-controller="Search" asp-action="Index">Clear</a>
+        }
+    </form>
+
+    @if (string.IsNullOrWhiteSpace(Model.Query))
+    {
+        <div class="empty-state">
+            <p class="no-margin">Type at least two characters to search across cases, clients, evidence, and tasks. You can also press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere in the app to jump to search.</p>
+        </div>
+    }
+    else if (Model.TooShort)
+    {
+        <div class="empty-state">
+            <p class="no-margin">“@Model.Query” is too short. Enter at least two characters so results stay useful.</p>
+        </div>
+    }
+    else if (Model.TotalShown == 0)
+    {
+        <div class="empty-state">
+            <p class="no-margin">No cases, clients, evidence, or tasks match “@Model.Query”. Check the spelling, try a case or evidence reference number, or search for a subject or client name instead.</p>
+            <div class="empty-actions">
+                <a class="button" asp-controller="Cases" asp-action="Index">Browse cases</a>
+                <a class="button primary" asp-controller="Cases" asp-action="Create">New Case</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="result-count" role="status">
+            @Model.TotalShown result@(Model.TotalShown == 1 ? "" : "s") for “@Model.Query”@(Model.Cases.Count == 10 || Model.Clients.Count == 10 || Model.Evidence.Count == 10 || Model.Tasks.Count == 10 ? " (each group shows the first 10 matches)" : "").
+        </p>
+    }
+</div>
+
+@if (Model.Cases.Any())
+{
+    <div class="card">
+        <h2>Cases</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Case</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last Activity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Cases)
+                {
+                    <tr class="clickable-row" data-href="@Url.Action("Details", "Cases", new { id = item.Id })">
+                        <td>
+                            <a class="case-link" asp-controller="Cases" asp-action="Details" asp-route-id="@item.Id">@item.CaseNumber</a>
+                            <div class="subtle">@item.Title</div>
+                        </td>
+                        <td>@item.Client?.Name</td>
+                        <td>@item.SubjectName</td>
+                        <td class="nowrap"><span class="badge @DisplayText.StatusClass(item.Status)">@DisplayText.For(item.Status)</span></td>
+                        <td class="nowrap">@item.LastActivityOn.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.Clients.Any())
+{
+    <div class="card">
+        <h2>Clients</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Company</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Clients)
+                {
+                    <tr class="clickable-row" data-href="@Url.Action("Details", "Clients", new { id = item.Id })">
+                        <td><a class="case-link" asp-controller="Clients" asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                        <td>@item.CompanyName</td>
+                        <td>@item.Email</td>
+                        <td class="nowrap">@item.Phone</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.Evidence.Any())
+{
+    <div class="card">
+        <h2>Evidence</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ref</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Case</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Added</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Evidence)
+                {
+                    <tr class="clickable-row" data-href="@Url.Action("Index", "Evidence", new { caseId = item.CaseFileId })">
+                        <td class="nowrap">
+                            <a class="case-link" asp-controller="Evidence" asp-action="Index" asp-route-caseId="@item.CaseFileId">@item.ReferenceNumber</a>
+                            @if (item.IsSensitive)
+                            {
+                                <span class="badge danger">Sensitive</span>
+                            }
+                        </td>
+                        <td>@item.Title</td>
+                        <td class="nowrap">@item.CaseFile?.CaseNumber</td>
+                        <td class="nowrap">@DisplayText.For(item.Type)</td>
+                        <td class="nowrap">@item.AddedOn.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.Tasks.Any())
+{
+    <div class="card">
+        <h2>Tasks</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Task</th>
+                        <th scope="col">Case</th>
+                        <th scope="col">Assigned</th>
+                        <th scope="col">Due</th>
+                        <th scope="col">State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Tasks)
+                {
+                    var overdue = !item.IsCompleted && item.DueDate.HasValue && item.DueDate.Value.Date < DateTime.Today;
+                    <tr class="clickable-row" data-href="@Url.Action("Details", "Cases", new { id = item.CaseFileId, tab = "tasks" })">
+                        <td>
+                            <a class="case-link" asp-controller="Cases" asp-action="Details" asp-route-id="@item.CaseFileId" asp-route-tab="tasks">@item.Title</a>
+                        </td>
+                        <td class="nowrap">@item.CaseFile?.CaseNumber</td>
+                        <td>@item.AssignedTo</td>
+                        <td class="nowrap">@(item.DueDate?.ToString("MMM dd, yyyy") ?? "No due date")</td>
+                        <td class="nowrap">
+                            @if (item.IsCompleted)
+                            {
+                                <span class="badge status-closed">Completed</span>
+                            }
+                            else if (overdue)
+                            {
+                                <span class="badge danger">Overdue</span>
+                            }
+                            else
+                            {
+                                <span class="badge status-active">Open</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
