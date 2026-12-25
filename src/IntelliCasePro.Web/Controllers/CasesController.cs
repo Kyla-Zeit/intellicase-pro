@@ -47,7 +47,7 @@ public class CasesController : Controller
             Status = status,
             Cases = cases,
             StatusOptions = Enum.GetValues<CaseStatus>()
-                .Select(x => new SelectListItem(x.ToString(), x.ToString()))
+                .Select(x => new SelectListItem(DisplayText.For(x), x.ToString()))
                 .ToList()
         };
 

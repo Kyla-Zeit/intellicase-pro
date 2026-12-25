@@ -82,7 +82,7 @@ public class AuthController : Controller
                     : DateTimeOffset.UtcNow.AddHours(8)
             });
 
-        TempData["Flash"] = $"Welcome back, {investigator.FullName}.";
+        TempData["Flash"] = "Signed in successfully.";
         return RedirectToLocal(model.ReturnUrl);
     }
 

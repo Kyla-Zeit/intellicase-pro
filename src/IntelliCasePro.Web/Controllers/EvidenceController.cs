@@ -33,7 +33,8 @@ public class EvidenceController : Controller
             AddEvidence = new AddEvidenceModel
             {
                 CaseFileId = selectedCase,
-                ReferenceNumber = $"EV-{DateTime.Now:MMddHHmm}"
+                ReferenceNumber = $"EV-{DateTime.Now:MMddHHmm}",
+                AddedBy = User.FindFirstValue(ClaimTypes.Name) ?? string.Empty
             }
         };
 
@@ -44,20 +45,26 @@ public class EvidenceController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(AddEvidenceModel model)
     {
+        if (model.CaseFileId <= 0 || string.IsNullOrWhiteSpace(model.Title) || string.IsNullOrWhiteSpace(model.ReferenceNumber))
+        {
+            TempData["Flash"] = "Evidence reference and title are required.";
+            return RedirectToAction(nameof(Index), new { caseId = model.CaseFileId });
+        }
+
         var addedBy = User.FindFirstValue(ClaimTypes.Name) ?? model.AddedBy;
 
         _db.EvidenceItems.Add(new EvidenceItem
         {
             CaseFileId = model.CaseFileId,
-            ReferenceNumber = model.ReferenceNumber,
-            Title = model.Title,
+            ReferenceNumber = model.ReferenceNumber.Trim(),
+            Title = model.Title.Trim(),
             Type = model.Type,
-            Description = model.Description,
+            Description = model.Description ?? string.Empty,
             AddedOn = DateTime.Now,
             AddedBy = addedBy,
-            FileName = model.FileName,
-            Tags = model.Tags,
-            StorageLocation = model.StorageLocation,
+            FileName = model.FileName ?? string.Empty,
+            Tags = model.Tags ?? string.Empty,
+            StorageLocation = string.IsNullOrWhiteSpace(model.StorageLocation) ? "Digital Locker" : model.StorageLocation.Trim(),
             IsSensitive = model.IsSensitive,
             HashValue = string.IsNullOrWhiteSpace(model.HashValue) ? $"SHA256-{Guid.NewGuid():N}"[..20] : model.HashValue
         });

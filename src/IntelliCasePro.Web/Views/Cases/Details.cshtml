@@ -6,8 +6,8 @@
 }
 
 <div class="detail-header card">
-    <div>
-        <div class="eyebrow">@item.Status · @item.Priority Priority · @item.Jurisdiction</div>
+    <div class="detail-main">
+        <div class="eyebrow">@DisplayText.For(item.Status) · @DisplayText.For(item.Priority) Priority · @item.Jurisdiction</div>
         <h2>@item.Title</h2>
         <p class="lead">@item.Summary</p>
         <div class="hero-pills compact-pills">
@@ -16,9 +16,19 @@
             <span class="hero-pill">Last activity @item.LastActivityOn.ToString("MMM dd, yyyy h:mm tt")</span>
             <span class="hero-pill">@(item.IsBillable ? "Billable file" : "Non-billable file")</span>
         </div>
+        @if (!string.IsNullOrWhiteSpace(Model.NextTaskTitle))
+        {
+            <p class="detail-next"><strong>Next step:</strong> @Model.NextTaskTitle@(Model.NextTaskDue.HasValue ? $" — due {Model.NextTaskDue.Value:MMM dd, yyyy}" : "")</p>
+        }
+        <div class="detail-actions">
+            <a class="button small primary" asp-action="Details" asp-route-id="@item.Id" asp-route-tab="tasks">Tasks</a>
+            <a class="button small" asp-action="Details" asp-route-id="@item.Id" asp-route-tab="evidence">Log Evidence</a>
+            <a class="button small" asp-action="Details" asp-route-id="@item.Id" asp-route-tab="notes">Add Note</a>
+            <a class="button small ghost" asp-action="Details" asp-route-id="@item.Id" asp-route-tab="billing">Billing</a>
+        </div>
     </div>
     <div class="detail-meta">
-        <div><span>Client</span><strong>@item.Client?.Name</strong><div class="subtle">@item.Client?.CompanyName</div></div>
+        <div><span>Client</span><strong>@item.Client?.Name</strong>@if (!string.IsNullOrWhiteSpace(item.Client?.CompanyName) && item.Client.CompanyName != item.Client.Name){<div class="subtle">@item.Client.CompanyName</div>}</div>
         <div><span>Lead</span><strong>@item.LeadInvestigator?.FullName</strong><div class="subtle">@item.LeadInvestigator?.Title</div></div>
         <div><span>Due</span><strong>@(item.DueDate?.ToString("MMM dd, yyyy") ?? "No hard deadline")</strong><div class="subtle">Next task: @Model.NextTaskTitle</div></div>
         <div><span>Contact</span><strong>@item.Client?.Email</strong><div class="subtle">@item.Client?.Phone</div></div>
@@ -141,7 +151,7 @@
                 }
                 else
                 {
-                    <div class="empty-state">No notes yet. Which is brave for investigators who are supposed to document everything.</div>
+                    <div class="empty-state">No notes yet. Add the first note from the Notes tab.</div>
                 }
             </div>
         </div>
@@ -247,7 +257,7 @@
             }
             else
             {
-                <div class="empty-state">No notes saved. Suspiciously tidy case file.</div>
+                <div class="empty-state">No notes saved yet.</div>
             }
         </div>
 
@@ -301,20 +311,20 @@
                         @foreach (var evidence in item.EvidenceItems)
                         {
                             <tr>
-                                <td>@evidence.ReferenceNumber</td>
+                                <td class="nowrap"><strong>@evidence.ReferenceNumber</strong></td>
                                 <td>
                                     <strong>@evidence.Title</strong>
                                     <div class="subtle">@evidence.StorageLocation · @evidence.Tags</div>
                                 </td>
-                                <td>
-                                    @evidence.Type
+                                <td class="nowrap">
+                                    @DisplayText.For(evidence.Type)
                                     @if (evidence.IsSensitive)
                                     {
-                                        <div><span class="badge">Sensitive</span></div>
+                                        <div><span class="badge danger">Sensitive</span></div>
                                     }
                                 </td>
                                 <td><span class="mono">@evidence.HashValue</span></td>
-                                <td>@evidence.AddedOn.ToString("MMM dd, yyyy")<div class="subtle">@evidence.AddedBy</div></td>
+                                <td class="nowrap">@evidence.AddedOn.ToString("MMM dd, yyyy")<div class="subtle">@evidence.AddedBy</div></td>
                             </tr>
                         }
                         </tbody>
@@ -341,8 +351,9 @@
                     <select asp-for="AddEvidence.Type" asp-items="Html.GetEnumSelectList<EvidenceType>()"></select>
                 </div>
                 <div class="full">
-                    <label asp-for="AddEvidence.Title">Title</label>
-                    <input asp-for="AddEvidence.Title" />
+                    <label asp-for="AddEvidence.Title">Title <span class="required-marker" aria-hidden="true">*</span></label>
+                    <input asp-for="AddEvidence.Title" required autocomplete="off" />
+                    <span asp-validation-for="AddEvidence.Title" class="field-validation"></span>
                 </div>
                 <div class="full">
                     <label asp-for="AddEvidence.Description">Description</label>
@@ -362,11 +373,15 @@
                 </div>
                 <div>
                     <label asp-for="AddEvidence.HashValue">Hash</label>
-                    <input asp-for="AddEvidence.HashValue" />
+                    <input asp-for="AddEvidence.HashValue" autocomplete="off" spellcheck="false" placeholder="Leave blank to generate a placeholder" />
+                    <span class="field-help">Paste the verified SHA-256 hash if available.</span>
                 </div>
-                <div class="full checkbox-line">
-                    <input asp-for="AddEvidence.IsSensitive" type="checkbox" />
-                    <label asp-for="AddEvidence.IsSensitive">Sensitive evidence</label>
+                <div class="full">
+                    <div class="checkbox-line">
+                        <input asp-for="AddEvidence.IsSensitive" type="checkbox" />
+                        <label asp-for="AddEvidence.IsSensitive">Sensitive evidence</label>
+                    </div>
+                    <span class="field-help">Pre-checked by default; uncheck only if safe for wider internal sharing.</span>
                 </div>
                 <div class="full form-actions">
                     <button class="button dark" type="submit">Log Evidence</button>
@@ -489,7 +504,7 @@
                         {
                             <tr>
                                 <td>@invoice.InvoiceNumber</td>
-                                <td><span class="badge @(invoice.Status == InvoiceStatus.Paid ? "success" : "")">@invoice.Status</span></td>
+                                <td class="nowrap"><span class="badge @(invoice.Status == InvoiceStatus.Paid ? "success" : invoice.Status == InvoiceStatus.Overdue ? "danger" : "")">@DisplayText.For(invoice.Status)</span></td>
                                 <td>@invoice.DueOn.ToString("MMM dd, yyyy")</td>
                                 <td>@invoice.Total.ToString("C")</td>
                             </tr>

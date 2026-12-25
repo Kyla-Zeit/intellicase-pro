@@ -2,7 +2,7 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
     ViewData["Title"] = "New Case";
-    ViewData["Subtitle"] = "Run intake like a real investigation shop instead of a random text box with hopes and prayers.";
+    ViewData["Subtitle"] = "Complete intake in one pass: file setup, client and billing, scheduling controls, and optional first evidence.";
     var clients = ViewBag.Clients as List<SelectListItem> ?? new List<SelectListItem>();
     var investigators = ViewBag.Investigators as List<SelectListItem> ?? new List<SelectListItem>();
     var secondaryInvestigators = new List<SelectListItem> { new SelectListItem("None yet", "") };
@@ -14,7 +14,7 @@
         <div>
             <div class="eyebrow">Case Intake</div>
             <h2>Open a new investigation file</h2>
-            <p class="subtle no-margin">This version does actual intake work: validation, checklist capture, starter tasks, optional client creation, and first evidence logging.</p>
+            <p class="subtle no-margin">Validation, intake checklist, starter tasks, optional client creation, and first evidence logging are handled here. Fields marked <span class="required-marker" aria-hidden="true">*</span> are required.</p>
         </div>
         <div class="hero-pills compact-pills">
             <div class="hero-pill">
@@ -42,7 +42,7 @@
                 <div>
                     <label asp-for="CaseNumber"></label>
                     <input asp-for="CaseNumber" readonly />
-                    <span class="field-help">Auto-generated so nobody invents chaos in the numbering.</span>
+                    <span class="field-help">Auto-generated to keep case numbering consistent.</span>
                     <span asp-validation-for="CaseNumber" class="field-validation"></span>
                 </div>
                 <div>
@@ -51,22 +51,22 @@
                     <span class="field-help">Used to create a sensible starter task.</span>
                 </div>
                 <div>
-                    <label asp-for="Title"></label>
-                    <input asp-for="Title" placeholder="Benefit fraud surveillance - Hamilton site checks" />
+                    <label asp-for="Title">Title <span class="required-marker" aria-hidden="true">*</span></label>
+                    <input asp-for="Title" required placeholder="Benefit fraud surveillance - Hamilton site checks" />
                     <span asp-validation-for="Title" class="field-validation"></span>
                 </div>
                 <div>
-                    <label asp-for="SubjectName"></label>
-                    <input asp-for="SubjectName" placeholder="Subject, target, company, or insured person" />
+                    <label asp-for="SubjectName">Subject Name <span class="required-marker" aria-hidden="true">*</span></label>
+                    <input asp-for="SubjectName" required placeholder="Subject, target, company, or insured person" />
                     <span asp-validation-for="SubjectName" class="field-validation"></span>
                 </div>
                 <div class="full">
-                    <label asp-for="Summary"></label>
-                    <textarea asp-for="Summary" rows="4" placeholder="What happened, what the client wants, known risks, and the immediate objective."></textarea>
+                    <label asp-for="Summary">Summary <span class="required-marker" aria-hidden="true">*</span></label>
+                    <textarea asp-for="Summary" required rows="4" placeholder="What happened, what the client wants, known risks, and the immediate objective."></textarea>
                     <span asp-validation-for="Summary" class="field-validation"></span>
                 </div>
                 <div>
-                    <label asp-for="LeadInvestigatorId"></label>
+                    <label asp-for="LeadInvestigatorId">Lead Investigator <span class="required-marker" aria-hidden="true">*</span></label>
                     <select asp-for="LeadInvestigatorId" asp-items="investigators"></select>
                     <span asp-validation-for="LeadInvestigatorId" class="field-validation"></span>
                 </div>
@@ -90,7 +90,7 @@
             <div class="section-head">
                 <div>
                     <h3>Client and billing</h3>
-                    <p class="subtle no-margin">Choose an existing client or create one inline because separate screens are for cowards.</p>
+                    <p class="subtle no-margin">Choose an existing client, or create a new client here without leaving intake.</p>
                 </div>
             </div>
             <div class="form-grid">
@@ -140,13 +140,13 @@
                     </div>
                 </div>
                 <div>
-                    <label asp-for="RetainerAmount"></label>
-                    <input asp-for="RetainerAmount" type="number" step="0.01" min="0" />
+                    <label asp-for="RetainerAmount">Retainer Amount (CAD $)</label>
+                    <div class="money-input"><span aria-hidden="true">$</span><input asp-for="RetainerAmount" type="number" step="0.01" min="0" inputmode="decimal" /></div>
                     <span asp-validation-for="RetainerAmount" class="field-validation"></span>
                 </div>
                 <div>
-                    <label asp-for="Budget"></label>
-                    <input asp-for="Budget" type="number" step="0.01" min="0" />
+                    <label asp-for="Budget">Budget (CAD $)</label>
+                    <div class="money-input"><span aria-hidden="true">$</span><input asp-for="Budget" type="number" step="0.01" min="0" inputmode="decimal" /></div>
                     <span asp-validation-for="Budget" class="field-validation"></span>
                 </div>
                 <div class="full checkbox-line">
@@ -160,7 +160,7 @@
             <div class="section-head">
                 <div>
                     <h3>Scheduling and intake controls</h3>
-                    <p class="subtle no-margin">Capture the boring important stuff people forget until it hurts.</p>
+                    <p class="subtle no-margin">Dates, jurisdiction, instructions, and the intake checklist.</p>
                 </div>
             </div>
             <div class="form-grid">
@@ -210,7 +210,7 @@
             <div class="section-head">
                 <div>
                     <h3>Optional first evidence log</h3>
-                    <p class="subtle no-margin">Not real file upload yet, but enough to register the first item and stop sticky-note evidence management.</p>
+                    <p class="subtle no-margin">Register the first evidence item now. File upload is not included; record the file name and storage location.</p>
                 </div>
             </div>
             <div class="form-grid">
@@ -260,7 +260,7 @@
 
         <div class="full form-actions sticky-actions">
             <a class="button ghost" asp-action="Index">Cancel</a>
-            <button class="button dark" type="submit">Create Case</button>
+            <button class="button primary" type="submit">Create Case</button>
         </div>
     </form>
 </div>

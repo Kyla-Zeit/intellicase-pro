@@ -42,7 +42,7 @@
                         <div class="subtle">@item.CaseFile?.Title</div>
                     </td>
                     <td>@item.CaseFile?.Client?.Name</td>
-                    <td><span class="badge">@item.Status</span></td>
+                    <td class="nowrap"><span class="badge @(item.Status == InvoiceStatus.Paid ? "success" : item.Status == InvoiceStatus.Overdue ? "danger" : "")">@DisplayText.For(item.Status)</span></td>
                     <td>@item.IssuedOn.ToString("MMM dd, yyyy")</td>
                     <td>@item.DueOn.ToString("MMM dd, yyyy")</td>
                     <td>@item.Total.ToString("C")</td>

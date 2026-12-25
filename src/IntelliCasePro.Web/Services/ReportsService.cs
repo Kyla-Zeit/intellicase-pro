@@ -8,14 +8,15 @@ namespace IntelliCasePro.Web.Services;
 public class ReportsService
 {
     private readonly AppDbContext _db;
+    // Burgundy-led palette aligned with the site design system, plus slate/semantic tones.
     private readonly string[] _colors =
     {
-        "#3b82f6",
-        "#f97316",
-        "#14b8a6",
-        "#8b5cf6",
-        "#f43f5e",
-        "#64748b"
+        "#6b1020",
+        "#8b1e31",
+        "#b45309",
+        "#475569",
+        "#0f766e",
+        "#94a3b8"
     };
 
     public ReportsService(AppDbContext db)
@@ -50,7 +51,7 @@ public class ReportsService
 
             segments.Add(new ReportSegmentViewModel
             {
-                Label = grouped[i].Key.ToString(),
+                Label = DisplayText.For(grouped[i].Key),
                 Value = value,
                 Percentage = percentage,
                 Color = color
@@ -59,7 +60,7 @@ public class ReportsService
 
         if (!gradientParts.Any())
         {
-            gradientParts.Add("#3b82f6 0 100%");
+            gradientParts.Add("#6b1020 0 100%");
         }
 
         var caseDistributionGradient = $"conic-gradient({string.Join(", ", gradientParts)})";
@@ -83,7 +84,7 @@ public class ReportsService
         var closedCount = cases.Count(x => x.Status == CaseStatus.Closed);
         var closureRate = cases.Count == 0 ? 0 : (int)Math.Round((double)closedCount / cases.Count * 100d);
 
-        var closureGradient = $"conic-gradient(#3b82f6 0 {closureRate}%, #e5e7eb {closureRate}% 100%)";
+        var closureGradient = $"conic-gradient(#6b1020 0 {closureRate}%, #e5e7eb {closureRate}% 100%)";
 
         return new ReportsViewModel
         {

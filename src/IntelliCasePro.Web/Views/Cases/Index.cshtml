@@ -1,57 +1,80 @@
 @model CaseListViewModel
 @{
     ViewData["Title"] = "Cases";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Status);
 }
 
 <div class="card">
-    <form method="get" class="filter-bar">
-        <input type="text" name="search" value="@Model.Search" placeholder="Search case number, client, title, subject" />
-        <select asp-for="Status" asp-items="Model.StatusOptions">
-            <option value="">All statuses</option>
-        </select>
-        <button class="button dark" type="submit">Filter</button>
-        <a class="button" asp-action="Create">New Case</a>
+    <form method="get" class="filter-bar" role="search">
+        <div class="filter-field grow">
+            <label for="caseSearch">Search cases</label>
+            <input id="caseSearch" type="search" name="search" value="@Model.Search" placeholder="Case number, client, title, or subject" autocomplete="off" />
+        </div>
+        <div class="filter-field">
+            <label for="caseStatus">Status</label>
+            <select id="caseStatus" asp-for="Status" asp-items="Model.StatusOptions">
+                <option value="">All statuses</option>
+            </select>
+        </div>
+        <button class="button" type="submit">Filter</button>
+        @if (hasFilters)
+        {
+            <a class="button ghost" asp-action="Index">Clear</a>
+        }
+        <a class="button primary" asp-action="Create">New Case</a>
     </form>
+    <p class="result-count" role="status">@Model.Cases.Count case@(Model.Cases.Count == 1 ? "" : "s")@(hasFilters ? " match your filters" : "")</p>
 </div>
 
 <div class="card">
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Case</th>
-                    <th>Client</th>
-                    <th>Subject</th>
-                    <th>Status</th>
-                    <th>Priority</th>
-                    <th>Lead</th>
-                    <th>Last Activity</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var item in Model.Cases)
-            {
-                var detailsUrl = Url.Action("Details", "Cases", new { id = item.Id });
+    @if (Model.Cases.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Case</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Lead</th>
+                        <th scope="col">Last Activity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Cases)
+                {
+                    var detailsUrl = Url.Action("Details", "Cases", new { id = item.Id });
 
-                <tr class="clickable-row"
-                    onclick="window.location.href='@detailsUrl'"
-                    onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='@detailsUrl'; }"
-                    tabindex="0"
-                    role="link"
-                    aria-label="Open case @item.CaseNumber">
-                    <td>
-                        <div class="case-link">@item.CaseNumber</div>
-                        <div class="subtle">@item.Title</div>
-                    </td>
-                    <td>@item.Client?.Name</td>
-                    <td>@item.SubjectName</td>
-                    <td><span class="badge">@item.Status</span></td>
-                    <td><span class="priority @item.Priority.ToString().ToLower()">@item.Priority</span></td>
-                    <td>@item.LeadInvestigator?.FullName</td>
-                    <td>@item.LastActivityOn.ToString("MMM dd, yyyy")</td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+                    <tr class="clickable-row" data-href="@detailsUrl">
+                        <td>
+                            <a class="case-link" asp-action="Details" asp-route-id="@item.Id">@item.CaseNumber</a>
+                            <div class="subtle">@item.Title</div>
+                        </td>
+                        <td>@item.Client?.Name</td>
+                        <td>@item.SubjectName</td>
+                        <td class="nowrap"><span class="badge @DisplayText.StatusClass(item.Status)">@DisplayText.For(item.Status)</span></td>
+                        <td class="nowrap"><span class="priority @item.Priority.ToString().ToLowerInvariant()">@DisplayText.For(item.Priority)</span></td>
+                        <td>@item.LeadInvestigator?.FullName</td>
+                        <td class="nowrap">@item.LastActivityOn.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <p class="no-margin">@(hasFilters ? "No cases match your search or status filter." : "No cases yet.")</p>
+            <div class="empty-actions">
+                @if (hasFilters)
+                {
+                    <a class="button" asp-action="Index">Clear filters</a>
+                }
+                <a class="button primary" asp-action="Create">New Case</a>
+            </div>
+        </div>
+    }
 </div>

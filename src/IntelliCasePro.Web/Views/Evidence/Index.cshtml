@@ -4,57 +4,75 @@
 }
 
 <div class="card">
-    <form method="get" class="filter-bar">
-        <select asp-for="SelectedCaseId" asp-items="Model.CaseOptions" name="caseId"></select>
-        <button class="button dark" type="submit">Load Case</button>
-        <a class="button ghost" href="#newEvidence">New Evidence</a>
+    <form method="get" class="filter-bar" id="evidenceCaseForm">
+        <div class="filter-field grow">
+            <label for="evidenceCase">Case</label>
+            <select id="evidenceCase" asp-for="SelectedCaseId" asp-items="Model.CaseOptions" name="caseId" data-autosubmit></select>
+        </div>
+        <button class="button" type="submit">Load Case</button>
+        <a class="button primary" href="#newEvidence" data-focus-target="AddEvidence_Title">New Evidence</a>
     </form>
 </div>
 
-<div class="content-grid two-col">
+<div class="content-grid two-col evidence-grid">
     <div class="card">
         <h2>Evidence Register</h2>
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Ref</th>
-                        <th>Title</th>
-                        <th>Type</th>
-                        <th>Storage</th>
-                        <th>Added</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in Model.EvidenceItems)
-                {
-                    <tr>
-                        <td>@item.ReferenceNumber</td>
-                        <td>
-                            @item.Title
-                            <div class="subtle">@item.Description</div>
-                        </td>
-                        <td>@item.Type</td>
-                        <td>@item.StorageLocation</td>
-                        <td>@item.AddedOn.ToString("MMM dd, yyyy")</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
+        @if (Model.EvidenceItems.Any())
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ref</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Storage</th>
+                            <th scope="col">Added</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.EvidenceItems)
+                    {
+                        <tr>
+                            <td class="nowrap"><strong>@item.ReferenceNumber</strong></td>
+                            <td>
+                                @item.Title
+                                @if (item.IsSensitive)
+                                {
+                                    <span class="badge danger">Sensitive</span>
+                                }
+                                <div class="subtle">@item.Description</div>
+                            </td>
+                            <td class="nowrap">@DisplayText.For(item.Type)</td>
+                            <td>@item.StorageLocation</td>
+                            <td class="nowrap">@item.AddedOn.ToString("MMM dd, yyyy")<div class="subtle">@item.AddedBy</div></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">No evidence has been logged for this case yet. Use the form to add the first item.</div>
+        }
     </div>
 
     <div class="card form-card" id="newEvidence">
         <h2>Add Evidence</h2>
+        <p class="subtle">Fields marked <span class="required-marker" aria-hidden="true">*</span> are required.</p>
         <form asp-action="Add" method="post" class="form-grid">
+            <div asp-validation-summary="ModelOnly" class="validation-summary full"></div>
             <input type="hidden" asp-for="AddEvidence.CaseFileId" />
             <div>
-                <label asp-for="AddEvidence.ReferenceNumber">Reference</label>
-                <input asp-for="AddEvidence.ReferenceNumber" />
+                <label asp-for="AddEvidence.ReferenceNumber">Reference <span class="required-marker" aria-hidden="true">*</span></label>
+                <input asp-for="AddEvidence.ReferenceNumber" required autocomplete="off" />
+                <span asp-validation-for="AddEvidence.ReferenceNumber" class="field-validation"></span>
             </div>
             <div>
-                <label asp-for="AddEvidence.Title">Title</label>
-                <input asp-for="AddEvidence.Title" />
+                <label asp-for="AddEvidence.Title">Title <span class="required-marker" aria-hidden="true">*</span></label>
+                <input asp-for="AddEvidence.Title" required autocomplete="off" placeholder="What the item is" />
+                <span asp-validation-for="AddEvidence.Title" class="field-validation"></span>
             </div>
             <div>
                 <label asp-for="AddEvidence.Type">Type</label>
@@ -62,34 +80,41 @@
             </div>
             <div>
                 <label asp-for="AddEvidence.AddedBy">Added By</label>
-                <input asp-for="AddEvidence.AddedBy" />
+                <input asp-for="AddEvidence.AddedBy" readonly aria-readonly="true" />
+                <span class="field-help">Set automatically from your signed-in account.</span>
             </div>
             <div class="full">
                 <label asp-for="AddEvidence.Description">Description</label>
-                <textarea asp-for="AddEvidence.Description" rows="3"></textarea>
+                <textarea asp-for="AddEvidence.Description" rows="3" placeholder="Where it came from, what it shows, and any chain-of-custody notes."></textarea>
             </div>
             <div>
                 <label asp-for="AddEvidence.FileName">File Name</label>
-                <input asp-for="AddEvidence.FileName" />
+                <input asp-for="AddEvidence.FileName" autocomplete="off" placeholder="e.g. garage-footage.mp4" />
+                <span class="field-help">Original file name or source, if applicable.</span>
             </div>
             <div>
                 <label asp-for="AddEvidence.Tags">Tags</label>
-                <input asp-for="AddEvidence.Tags" />
+                <input asp-for="AddEvidence.Tags" autocomplete="off" placeholder="e.g. video, surveillance, vehicle" />
+                <span class="field-help">Separate tags with commas.</span>
             </div>
             <div>
                 <label asp-for="AddEvidence.StorageLocation">Storage</label>
-                <input asp-for="AddEvidence.StorageLocation" />
+                <input asp-for="AddEvidence.StorageLocation" autocomplete="off" placeholder="e.g. Digital Locker, Secure Vault A1" />
             </div>
             <div>
                 <label asp-for="AddEvidence.HashValue">Hash</label>
-                <input asp-for="AddEvidence.HashValue" />
+                <input asp-for="AddEvidence.HashValue" autocomplete="off" spellcheck="false" placeholder="Leave blank to generate a placeholder" />
+                <span class="field-help">Paste the SHA-256 hash if you have one. A placeholder is generated if left blank — replace it with the verified hash.</span>
             </div>
-            <div class="full checkbox-line">
-                <input asp-for="AddEvidence.IsSensitive" type="checkbox" />
-                <label asp-for="AddEvidence.IsSensitive">Sensitive evidence</label>
+            <div class="full">
+                <div class="checkbox-line">
+                    <input asp-for="AddEvidence.IsSensitive" type="checkbox" />
+                    <label asp-for="AddEvidence.IsSensitive">Sensitive evidence</label>
+                </div>
+                <span class="field-help">Pre-checked by default. Uncheck only if this item is safe for wider internal sharing; sensitive items are flagged in the register.</span>
             </div>
             <div class="full form-actions">
-                <button class="button dark" type="submit">Save Evidence</button>
+                <button class="button primary" type="submit">Save Evidence</button>
             </div>
         </form>
     </div>

@@ -1,6 +1,6 @@
 @using System.Security.Claims
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div class="app-shell">
         <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
         <aside class="sidebar" id="appSidebar">
@@ -20,26 +21,26 @@
             </div>
 
             <nav class="nav">
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cases" ? "active" : "")" asp-controller="Cases" asp-action="Index">Cases</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "active" : "")" asp-controller="Clients" asp-action="Index">Clients</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Evidence" ? "active" : "")" asp-controller="Evidence" asp-action="Index">Evidence</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")" asp-controller="Expenses" asp-action="Index">Expenses</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoices" ? "active" : "")" asp-controller="Invoices" asp-action="Index">Invoices</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Calendar" ? "active" : "")" asp-controller="Calendar" asp-action="Index">Calendar</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index">Reports</a>
-                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Community" ? "active" : "")" asp-controller="Community" asp-action="Index">Community</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "page" : null)" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cases" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Cases" ? "page" : null)" asp-controller="Cases" asp-action="Index">Cases</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "page" : null)" asp-controller="Clients" asp-action="Index">Clients</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Evidence" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Evidence" ? "page" : null)" asp-controller="Evidence" asp-action="Index">Evidence</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "page" : null)" asp-controller="Expenses" asp-action="Index">Expenses</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoices" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoices" ? "page" : null)" asp-controller="Invoices" asp-action="Index">Invoices</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Calendar" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Calendar" ? "page" : null)" asp-controller="Calendar" asp-action="Index">Calendar</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "page" : null)" asp-controller="Reports" asp-action="Index">Reports</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Community" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Community" ? "page" : null)" asp-controller="Community" asp-action="Index">Community</a>
             </nav>
 
             <div class="sidebar-footer">
                 @if (User.IsInRole("Admin"))
                 {
-                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index">Settings</a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "page" : null)" asp-controller="Settings" asp-action="Index">Settings</a>
                 }
             </div>
         </aside>
 
-        <main class="main-content">
+        <main class="main-content" id="mainContent" tabindex="-1">
             <header class="topbar">
                 <div class="topbar-title-wrap">
                     <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Open navigation">☰</button>
@@ -53,17 +54,17 @@
                         <div class="user-pill-name">@(User.Identity?.Name ?? "Investigator")</div>
                         <div class="user-pill-meta">@(User.FindFirst("job_title")?.Value ?? "User") · @(User.FindFirstValue(ClaimTypes.Role) ?? "")</div>
                     </div>
-                    <a class="button ghost desktop-analytics" asp-controller="Reports" asp-action="Index">Analytics</a>
+                    <a class="button ghost desktop-analytics" asp-controller="Reports" asp-action="Index">Reports</a>
                     <form asp-controller="Auth" asp-action="Logout" method="post">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="button dark">Log Out</button>
+                        <button type="submit" class="button ghost">Log Out</button>
                     </form>
                 </div>
             </header>
 
             @if (TempData["Flash"] is string flash)
             {
-                <div class="flash" id="flashMessage">@flash</div>
+                <div class="flash" id="flashMessage" role="status" aria-live="polite">@flash</div>
             }
 
             <section class="page-body">
