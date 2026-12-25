@@ -6,6 +6,16 @@ IntelliCase Pro is a portfolio-scale case management platform built around the o
 
 The project combines an **ASP.NET Core 8 MVC / EF Core / SQLite** web stack with a separate **Kotlin + Jetpack Compose** Android application.
 
+## Download for Windows
+
+**[Download IntelliCase Pro for Windows (latest release)](https://github.com/Kyla-Zeit/intellicase-pro/releases/latest)**
+
+1. Download `IntelliCasePro-Windows.zip` from the latest release.
+2. Unzip it anywhere, keeping all of the files together in one folder.
+3. Double-click `START-IntelliCasePro.bat` — your browser opens `http://localhost:5080`. If the browser gets there before the app does, refresh the page or type that address in manually.
+
+No .NET install is needed: the package is self-contained for 64-bit Windows 10 and 11, and the demo login is in `START-HERE.txt` inside the zip. This is a demo build with seeded sample data and a public demo login, so do not enter real case, client, or evidence information. Your data stays in a local SQLite file in the same folder, and because the app is unsigned, Windows SmartScreen may warn on first run — choose **More info**, then **Run anyway**.
+
 ## Screenshots
 
 ![IntelliCase Pro dashboard](docs/assets/dashboard.png)
