@@ -1,0 +1,41 @@
+@model NavBadgesViewModel
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string LinkClass(string controller) => current == controller ? "nav-link active" : "nav-link";
+    string? Current(string controller) => current == controller ? "page" : null;
+}
+<nav class="nav" aria-label="Primary">
+    <a class="@LinkClass("Dashboard")" aria-current="@Current("Dashboard")" asp-controller="Dashboard" asp-action="Index"><span class="nav-label">Dashboard</span></a>
+    <a class="@LinkClass("Cases")" aria-current="@Current("Cases")"
+       aria-label="@(Model.OpenCases > 0 ? $"Cases, {Model.OpenCases} open case{(Model.OpenCases == 1 ? "" : "s")}" : null)"
+       asp-controller="Cases" asp-action="Index">
+        <span class="nav-label">Cases</span>
+        @if (Model.OpenCases > 0)
+        {
+            <span class="nav-badge" aria-hidden="true">@Model.OpenCases</span>
+        }
+    </a>
+    <a class="@LinkClass("Clients")" aria-current="@Current("Clients")" asp-controller="Clients" asp-action="Index"><span class="nav-label">Clients</span></a>
+    <a class="@LinkClass("Evidence")" aria-current="@Current("Evidence")" asp-controller="Evidence" asp-action="Index"><span class="nav-label">Evidence</span></a>
+    <a class="@LinkClass("Expenses")" aria-current="@Current("Expenses")" asp-controller="Expenses" asp-action="Index"><span class="nav-label">Expenses</span></a>
+    <a class="@LinkClass("Invoices")" aria-current="@Current("Invoices")"
+       aria-label="@(Model.OverdueInvoices > 0 ? $"Invoices, {Model.OverdueInvoices} overdue invoice{(Model.OverdueInvoices == 1 ? "" : "s")}" : null)"
+       asp-controller="Invoices" asp-action="Index">
+        <span class="nav-label">Invoices</span>
+        @if (Model.OverdueInvoices > 0)
+        {
+            <span class="nav-badge danger" aria-hidden="true">@Model.OverdueInvoices</span>
+        }
+    </a>
+    <a class="@LinkClass("Calendar")" aria-current="@Current("Calendar")"
+       aria-label="@(Model.OverdueTasks > 0 ? $"Calendar, {Model.OverdueTasks} overdue task{(Model.OverdueTasks == 1 ? "" : "s")}" : null)"
+       asp-controller="Calendar" asp-action="Index">
+        <span class="nav-label">Calendar</span>
+        @if (Model.OverdueTasks > 0)
+        {
+            <span class="nav-badge danger" aria-hidden="true">@Model.OverdueTasks</span>
+        }
+    </a>
+    <a class="@LinkClass("Reports")" aria-current="@Current("Reports")" asp-controller="Reports" asp-action="Index"><span class="nav-label">Reports</span></a>
+    <a class="@LinkClass("Community")" aria-current="@Current("Community")" asp-controller="Community" asp-action="Index"><span class="nav-label">Community</span></a>
+</nav>

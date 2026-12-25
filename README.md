@@ -62,6 +62,9 @@ The goal is to keep the operational pieces of an investigation connected instead
 - Assign lead investigators
 - Maintain case-specific tasks and notes
 - Search and review active investigations from the case list and dashboard
+- Global search from the topbar (`Ctrl`/`Cmd` + `K`, or `/`) across cases, clients, evidence, and tasks, with grouped results and direct links
+- Quick Add menu for a new case, a new client, evidence intake, and time or expense entry
+- Live navigation badges for open cases, overdue tasks, and overdue invoices
 
 ### Evidence and field operations
 
@@ -87,6 +90,13 @@ The goal is to keep the operational pieces of an investigation connected instead
 - Revenue and closure reporting
 - Dashboard KPIs and operational summaries
 - Selected JSON API endpoints for cases, expenses, and reports
+
+### Usability and accessibility
+
+- Responsive layout with stacked, labelled record cards instead of squeezed tables on phones
+- Focus-trapped mobile navigation drawer, skip-to-content link, visible focus rings, and `aria-current` navigation state
+- Labelled controls, announced result counts, and 44px touch targets
+- Canadian (`en-CA`) currency, date, and number formatting throughout
 
 ### Authentication and access
 
@@ -214,6 +224,7 @@ src/
     Models/
     Security/
     Services/
+    ViewComponents/
     Views/
     wwwroot/
 
