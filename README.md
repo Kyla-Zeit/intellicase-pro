@@ -18,6 +18,8 @@ No .NET install is needed: the package is self-contained for 64-bit Windows 10 a
 
 ## Screenshots
 
+Screenshots predate the current interface: the current build adds global search, Quick Add, navigation badges, and Canadian dollar formatting that these images do not show.
+
 ![IntelliCase Pro dashboard](docs/assets/dashboard.png)
 
 **Dashboard** — daily briefing, case metrics, follow-ups, active investigations, workload, and operational visibility.
